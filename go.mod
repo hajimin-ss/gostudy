@@ -13,8 +13,8 @@ require (
 	github.com/google/wire v0.5.0
 	github.com/redis/go-redis/v9 v9.2.1
 	github.com/stretchr/testify v1.8.3
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.0.708
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sms v1.0.708
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.0.1134
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sms v1.0.1115
 	golang.org/x/crypto v0.9.0
 	gorm.io/driver/mysql v1.5.1
 	gorm.io/driver/sqlite v1.5.3
