@@ -15,7 +15,7 @@ services:
       - 13316:3306
 
   redis:
-    image: "bitnami/redis:latest"
+    image: 'redis:7.2.4-alpine'
     restart: always
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
