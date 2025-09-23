@@ -30,6 +30,9 @@ var rankingSvcSet = wire.NewSet(
 	service.NewBatchRankingService,
 )
 
+
+
+
 func InitWebServer() *App {
 	wire.Build(
 		// 第三方依赖
@@ -39,6 +42,14 @@ func InitWebServer() *App {
 		ioc.InitSaramaClient,
 		ioc.InitSyncProducer,
 		ioc.InitRlockClient,
+
+		// account 部分
+		accountSet,
+		// payment 部分
+		paymentSet,
+		// reward 部分
+		rewardSvcSet,
+
 		// DAO 部分
 		dao.NewUserDAO,
 		dao.NewArticleGORMDAO,
@@ -69,6 +80,8 @@ func InitWebServer() *App {
 		service.NewUserService,
 		service.NewCodeService,
 		service.NewArticleService,
+
+
 
 		// handler 部分
 		web.NewUserHandler,
