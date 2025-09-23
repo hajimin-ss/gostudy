@@ -2,14 +2,15 @@ package ioc
 
 import (
 	"fmt"
-	prometheus2 "gitee.com/geekbang/basic-go/webook/pkg/gormx/callbacks/prometheus"
+	prometheus2 "gitee.com/geekbang/basic-go/webook/pkg/gormx"
 	"gitee.com/geekbang/basic-go/webook/pkg/logger"
 	"gitee.com/geekbang/basic-go/webook/tag/repository/dao"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/spf13/viper"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/plugin/opentelemetry/tracing"
-	"gorm.io/plugin/prometheus"
+	gromProm "gorm.io/plugin/prometheus"
 )
 
 func InitDB(l logger.LoggerV1) *gorm.DB {
@@ -36,12 +37,12 @@ func InitDB(l logger.LoggerV1) *gorm.DB {
 	}
 
 	// 接入 prometheus
-	err = db.Use(prometheus.New(prometheus.Config{
+	err = db.Use(gromProm.New(gromProm.Config{
 		DBName: "webook",
 		// 每 15 秒采集一些数据
 		RefreshInterval: 15,
-		MetricsCollector: []prometheus.MetricsCollector{
-			&prometheus.MySQL{
+		MetricsCollector: []gromProm.MetricsCollector{
+			&gromProm.MySQL{
 				VariableNames: []string{"Threads_running"},
 			},
 		}, // user defined metrics
@@ -54,14 +55,24 @@ func InitDB(l logger.LoggerV1) *gorm.DB {
 		panic(err)
 	}
 
-	prom := prometheus2.Callbacks{
-		Namespace:  "geekbang_daming",
-		Subsystem:  "webook",
-		Name:       "gorm",
-		InstanceID: "my-instance-1",
-		Help:       "gorm DB 查询",
-	}
-	err = prom.Register(db)
+	cb := prometheus2.NewCallbacks(prometheus.SummaryOpts{
+		Namespace: "geekbang_daming",
+		Subsystem: "webook",
+		Name:      "gorm",
+		Help:      "gorm DB 查询",
+		ConstLabels: map[string]string{
+			"instance_id": "my-instance-1",
+		},
+
+		Objectives: map[float64]float64{
+			0.5:   0.01,
+			0.75:  0.01,
+			0.9:   0.01,
+			0.99:  0.001,
+			0.999: 0.0001,
+		},
+	})
+	err = cb.Initialize(db)
 	if err != nil {
 		panic(err)
 	}
@@ -75,5 +86,5 @@ func InitDB(l logger.LoggerV1) *gorm.DB {
 type gormLoggerFunc func(msg string, fields ...logger.Field)
 
 func (g gormLoggerFunc) Printf(msg string, args ...interface{}) {
-	g(msg, logger.Field{Key: "args", Value: args})
+	g(msg, logger.Field{Key: "args", Val: args})
 }

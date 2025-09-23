@@ -88,7 +88,7 @@ func initDB(key string) *gorm.DB {
 	}
 
 	err = db.Use(tracing.NewPlugin(tracing.WithoutMetrics(),
-		tracing.WithDBName("webook_"+key)))
+		tracing.WithDBSystem("webook_"+key)))
 	if err != nil {
 		panic(err)
 	}
