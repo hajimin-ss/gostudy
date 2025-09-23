@@ -2,9 +2,9 @@ package events
 
 import (
 	"context"
-	"gitee.com/geekbang/basic-go/webook/article/domain"
-	"gitee.com/geekbang/basic-go/webook/article/repository"
-	"gitee.com/geekbang/basic-go/webook/article/repository/dao"
+	"gitee.com/geekbang/basic-go/webook/internal/domain"
+	"gitee.com/geekbang/basic-go/webook/internal/repository"
+	"gitee.com/geekbang/basic-go/webook/internal/repository/dao"
 	"gitee.com/geekbang/basic-go/webook/pkg/canalx"
 	"gitee.com/geekbang/basic-go/webook/pkg/logger"
 	"gitee.com/geekbang/basic-go/webook/pkg/saramax"
