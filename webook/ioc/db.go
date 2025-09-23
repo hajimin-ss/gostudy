@@ -69,7 +69,7 @@ func InitDB(l logger.LoggerV1) *gorm.DB {
 	}
 
 	err = db.Use(tracing.NewPlugin(tracing.WithoutMetrics(),
-		tracing.WithDBName("webook")))
+		tracing.WithDBSystem("webook")))
 	if err != nil {
 		panic(err)
 	}
