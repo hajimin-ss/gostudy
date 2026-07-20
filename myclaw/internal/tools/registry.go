@@ -1,0 +1,13 @@
+// internal/tools/registry.go
+package tools
+
+import (
+	"context"
+
+	"github.com/hajimin-ss/gostudy/internal/schema"
+)
+
+type Registry interface {
+	GetAvailableTools() []schema.ToolDefinition
+	Execute(ctx context.Context, call schema.ToolCall) schema.ToolResult
+}

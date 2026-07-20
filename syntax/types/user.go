@@ -56,8 +56,8 @@ func ChangeUser() {
 	u1.ChangeAge(20)
 	fmt.Printf("u1 %v \n", u1)
 	u2 := &User{Name: "xxx", Age: 20}
-	fmt.Printf("u2 %v  %p \n", u2)
+	fmt.Printf("u2 %v  %p \n", u2, u2)
 	u2.ChangeName("xx")
 	u2.ChangeAge(30)
-	fmt.Printf("u2 %v %p \n", u2)
+	fmt.Printf("u2 %v %p \n", u2, u2)
 }
