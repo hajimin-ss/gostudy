@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"encoding/gob"
 	"fmt"
 	"net/http"
 	"time"
@@ -23,6 +24,8 @@ func (l *LoginMiddleWareBuilder) IgnorePaths(paths ...string) *LoginMiddleWareBu
 	return l
 }
 func (l *LoginMiddleWareBuilder) Build() gin.HandlerFunc {
+	gob.Register(time.Now())
+
 	return func(c *gin.Context) {
 		//无需鉴权
 		fmt.Println("全部忽略路径：", l.paths) // 打印完整数组
@@ -43,24 +46,32 @@ func (l *LoginMiddleWareBuilder) Build() gin.HandlerFunc {
 			return
 		}
 		updateTime := sess.Get("updateTime")
-		now := time.Now().Unix()
+		sess.Set("userId", uid)
+		now := time.Now()
+		sess.Options(sessions.Options{
+			MaxAge: 60,
+		})
 		//还没刷新过，第一次登录
 		if updateTime == nil {
 			sess.Set("updateTime", now)
-			sess.Save()
+			if err := sess.Save(); err != nil {
+				panic(err)
+			}
 			return
 		}
-		//updateTime是有的
-		updateTimeVal, ok := updateTime.(int64)
+		//updateTime是有的，做断言
+		updateTimeVal, ok := updateTime.(time.Time)
+		//不ok，说明有人搞你
 		if !ok {
 			c.AbortWithStatus(http.StatusInternalServerError)
 			return
 		}
-		if now-updateTimeVal > 60*1000 {
+		if now.Sub(updateTimeVal) > time.Second*10 {
 			sess.Set("updateTime", now)
-			sess.Save()
+			if err := sess.Save(); err != nil {
+				panic(err)
+			}
 			return
 		}
-
 	}
 }

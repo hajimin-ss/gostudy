@@ -1,10 +1,13 @@
 package web
 
 import (
+	"fmt"
 	"net/http"
+	"time"
 
 	regexp "github.com/dlclark/regexp2"
 	"github.com/gin-contrib/sessions"
+	jwt "github.com/golang-jwt/jwt/v5"
 	"github.com/hajimin-ss/gostudy/webook/internal/domain"
 	"github.com/hajimin-ss/gostudy/webook/internal/service"
 
@@ -35,8 +38,8 @@ func (u *UserHandler) RegisterRouters(server *gin.Engine) {
 	ug := server.Group("/users")
 	ug.POST("/signup", u.SignUp)
 
-	ug.POST("/login", u.Login)
-
+	//ug.POST("/login", u.Login)
+	ug.POST("/login", u.LoginJWT)
 	ug.POST("/edit", u.Edit)
 
 	ug.GET("/profile", u.Profile)
@@ -115,10 +118,12 @@ func (u *UserHandler) Login(c *gin.Context) {
 	//设置session
 	session := sessions.Default(c)
 	session.Set("userId", user.Id)
+	//控制cokkie
 	session.Options(sessions.Options{
-		Secure:   true,
+		Secure:   true, //https
 		HttpOnly: true,
-		MaxAge:   60, //60S过期
+		MaxAge:   60,
+		//60S过期，控制cokkie过期时间，key，value过期
 	})
 	session.Save()
 	returnmessage := user.Email + "登录成功"
@@ -128,10 +133,72 @@ func (u *UserHandler) Login(c *gin.Context) {
 
 }
 
-func (u *UserHandler) Edit(c *gin.Context) {
-
+func (u *UserHandler) Logout(c *gin.Context) {
+	session := sessions.Default(c)
+	session.Options(sessions.Options{
+		MaxAge: -1,
+	})
+	session.Save()
+	c.String(http.StatusOK, "退出登录")
 }
 
 func (u *UserHandler) Profile(c *gin.Context) {
+	claims, _ := c.Get("claims")
+	payload, ok := claims.(*UserClaims)
+	if !ok {
+		c.String(http.StatusOK, "系统错误")
+		return
+	}
+	println(payload.UserId)
+	println(payload.UserAgent)
+
+	c.String(http.StatusOK, "用户ID：%d", payload.UserId)
+}
+
+func (u *UserHandler) Edit(c *gin.Context) {
 	c.String(http.StatusOK, "这是你的profile")
+}
+
+func (u *UserHandler) LoginJWT(c *gin.Context) {
+	type LoginReq struct {
+		Email    string `json:"email" `
+		Password string `json:"password"`
+	}
+	var req LoginReq
+	if err := c.ShouldBind(&req); err != nil {
+		return
+	}
+	user, err := u.svc.Login(c, req.Email, req.Password)
+	if err == service.ErrInvalidUserOrPassword {
+		c.String(http.StatusOK, "用户或者密码不对")
+		return
+	}
+
+	if err != nil {
+		c.String(http.StatusOK, "系统错误")
+		return
+	}
+	//生成JWT
+	claims := UserClaims{
+		UserId: user.Id,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * time.Duration(1)))},
+		UserAgent: c.Request.UserAgent(),
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	signedString, err := token.SignedString([]byte("DCrI9pJyKUeBrvBsYA61b2JTDvWYZmX8"))
+	if err != nil {
+		c.String(http.StatusInternalServerError, "系统错误")
+		return
+	}
+	fmt.Println(signedString)
+	fmt.Println(user)
+	c.Header("x-jwt-token", signedString)
+	c.String(http.StatusOK, signedString)
+}
+
+type UserClaims struct {
+	jwt.RegisteredClaims
+	UserId    int64
+	UserAgent string
 }
