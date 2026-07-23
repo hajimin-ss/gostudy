@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: webook-mysql-live-cliam
+spec:
+  #自己写，用于pvc和pv绑定
+  storageClassName: suibian
+  # accessModes 用来声明这个 PVC 需要的挂载访问模式。
+  #
+  # ReadWriteOnce（RWO，单节点读写）：
+  # - 只允许一个 Kubernetes 节点以读写方式挂载这个卷。
+  # - 这里的“一次”主要指一个节点，不严格等于只能有一个 Pod。
+  # - 如果多个 Pod 被调度到同一个节点，是否能同时使用还取决于存储
+  #   后端和挂载实现。
+  # - 云硬盘、Docker Desktop 本地存储等通常支持这个模式。
+  #
+  # ReadWriteMany（RWX，多节点读写）：
+  # - 允许多个节点同时以读写方式挂载同一个卷。
+  # - 适合多个 Pod 需要共同读写同一份文件的场景，例如共享上传目录。
+  # - 必须由底层 StorageClass/PV 支持，常见后端包括 NFS、Ceph 等。
+  # - 普通云硬盘通常不支持 RWX，不能只修改这里的值来强行实现。
+  #
+  # ReadOnlyMany（ROX，多节点只读）：
+  # - 允许多个节点同时挂载同一个卷，但所有节点只能读取，不能写入。
+  # - 适合多个 Pod 共享只读配置、静态资源或模型文件。
+  # - 卷必须由存储后端支持多节点只读挂载。
+  #
+  # 注意：
+  # - accessModes 是存储能力声明，不是应用层的并发控制。
+  # - 如果 StorageClass/PV 不支持所声明的模式，PVC 可能一直处于 Pending。
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  

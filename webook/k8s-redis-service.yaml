@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: webook-live-redis
+spec:
+  selector:
+    app: webook-live-redis
+  ports:
+    - protocol: TCP
+      # Redis Pod 实际监听端口。
+      targetPort: 6379
+      # Kubernetes 集群内访问端口：
+      # webook-live-redis:11479 -> Redis Pod:6379
+      port: 11479
+      # 集群外部客户端访问端口：
+      # <NodeIP>:30003 -> Redis Service -> Redis Pod:6379
+      # 例如：redis-cli -h 172.19.0.4 -p 30003
+      nodePort: 30003
+  # NodePort 只要求外部客户端能够路由到 Kubernetes 节点 IP。
+  # Docker Desktop 的节点 IP（172.19.0.x）位于 Linux 虚拟机内部，
+  # Mac 主机不能直接访问这个网段，所以 127.0.0.1:30003 不等于 NodePort。
+  # 在能访问节点网段的外部客户端上使用：
+  # redis-cli -h <NodeIP> -p 30003
+  type: NodePort

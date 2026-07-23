@@ -17,6 +17,10 @@ spec:
 #      targetPort: 3306：MySQL 容器监听端口
 #      port: 13309：Kubernetes 集群内访问端口
 #      nodePort: 30002：集群外访问端口，必须是 30000-32767
+#    集群外部客户端（必须能够访问 Kubernetes 节点 IP）：
+#      mysql -h <NodeIP> -P 30002 -u root -p
+#    Docker Desktop 的节点 IP 位于 Linux 虚拟机内部，
+#    Mac 主机不能直接用 127.0.0.1:30002 访问这个 NodePort。
   type: NodePort
 
 # Mac/GoLand 临时访问：

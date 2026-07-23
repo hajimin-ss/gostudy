@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: webook-live-ingress
+spec:
+  # 由 NGINX Ingress Controller 接管这条规则。
+  # 仅创建 Ingress 资源不会自动产生流量转发，集群中还必须安装 Controller。
+  ingressClassName: nginx
+  rules:
+    # 请求 Host 为 live.webook.com 时，命中下面的规则。
+    - host: live.webook.com
+      http:
+        paths:
+          # 请求路径以 / 开头时，转发到 webook-live Service 的 80 端口。
+          # webook-live Service 再将 80 转发到 Webook Pod 的 8080 端口。
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: webook-live
+                port:
+                  number: 80
+
+# 访问链路：
+# 客户端 -> NGINX Ingress Controller -> webook-live:80 -> Webook Pod:8080
+#
+# 安装 NGINX Ingress Controller（Docker Desktop 使用 cloud Provider）：
+# kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/cloud/deploy.yaml
+#
+# Docker Desktop 如果让 Controller Service 一直处于 EXTERNAL-IP: <pending>，
+# 将外部流量策略改成 Cluster：
+# kubectl patch service ingress-nginx-controller -n ingress-nginx --type=merge -p '{"spec":{"externalTrafficPolicy":"Cluster"}}'
+#
+# 查看 Controller 的外部地址：
+# kubectl get service ingress-nginx-controller -n ingress-nginx
+#
+# 本地测试时，可以把 live.webook.com 解析到上面查到的 EXTERNAL-IP，
+# 或直接带 Host 请求：
+# curl -H 'Host: live.webook.com' http://<EXTERNAL-IP>/

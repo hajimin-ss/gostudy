@@ -10,5 +10,9 @@ spec:
     - protocol: TCP
       port: 80
       targetPort: 8080
-  type: LoadBalancer
+  # Webook 由 NGINX Ingress Controller 对外暴露。
+  # Ingress 在集群内通过 Service 的 80 端口转发到 Pod 的 8080 端口。
+  # 这里使用 ClusterIP，避免和 Ingress Controller 争用 Docker Desktop
+  # 的外部 80 端口。
+  type: ClusterIP
   
