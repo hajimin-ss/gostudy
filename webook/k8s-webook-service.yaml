@@ -1,10 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: webook
+  name: webook-live
 spec:
   selector:
-    app: webook
+    #筛选的是哪些pod，可以跳转
+    app: webook-live
   ports:
     - protocol: TCP
       port: 80

@@ -7,7 +7,18 @@ spec:
     app: webook-live-mysql
   ports:
     - protocol: TCP
-      port: 3309
+      #你访问的端口
+      port: 13309
+      #service的目标pod的端口
       targetPort: 3306
-  type: LoadBalancer
-  
+      nodePort: 30002
+#    webook和mysql在同一个集群，推荐用port集群内通信
+#    webook-live-mysql:13309 → MySQL Pod:3306
+#      targetPort: 3306：MySQL 容器监听端口
+#      port: 13309：Kubernetes 集群内访问端口
+#      nodePort: 30002：集群外访问端口，必须是 30000-32767
+  type: NodePort
+
+# Mac/GoLand 临时访问：
+# kubectl port-forward --address 127.0.0.1 service/webook-live-mysql 30002:13309
+# GoLand: 127.0.0.1:30002

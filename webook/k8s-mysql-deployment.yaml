@@ -22,22 +22,8 @@ spec:
             - name: MYSQL_ROOT_PASSWORD
               value: root
           imagePullPolicy: IfNotPresent
-          # 我的pod里面很多volumes我该用哪个，mount
-          volumeMounts:
-            - mountPath: /mysql
-              name: mysql-storage
           ports:
             - containerPort: 3306
               protocol: TCP
       restartPolicy: Always
-      #我的pod里面有哪些持久化卷
-      volumes:
-        - name: mysql-storage
-          persistentVolumeClaim:
-            claimName: webook-mysql-live-cliam
-        - name: hadoop-storage
-          persistentVolumeClaim:
-            claimName: webook-hadoop-live-cliam
-
-
       

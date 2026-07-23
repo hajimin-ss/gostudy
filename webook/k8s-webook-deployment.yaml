@@ -1,32 +1,35 @@
-#用户只写配置，apiversion确定怎么解读配置
 apiVersion: apps/v1
+#apiVersion:确定如何解读配置
 kind: Deployment
 metadata:
-  name: webook
+  name: webook-live
   labels:
-    app: webook
+    app: webook-live
 #规格说明
 spec:
- #3个pod
+  #副本数量
   replicas: 3
- #筛选器：就是k8s的一大堆pod里面，怎么知道我管理的是哪三个？带标签是webook的
+  #筛选器
   selector:
     matchLabels:
-      app: webook
-      #template:描述pod长什么样，模版
+      app: webook-live
+  #模板：描述每一个pod长什么样
   template:
     metadata:
-      name: webook
+      name: webook-live
+      #标签要和matchlables完全对应
       labels:
-        app: webook
+        app: webook-live
+     #规格说明
     spec:
-      #pod里面跑的就是containers，而且可以跑多个container
+      #一个pod可以放很多容器
       containers:
-        - name: webook
-          image: flycash/webook:v0.0.1
-          imagePullPolicy: IfNotPresent
+        - name: webook-live
+          #容器改跑的镜像
+          image: flycash/webook-live:v0.0.1
+#          imagePullPolicy: IfNotPresent
           ports:
-            #和服务端口一致
+            #你要访问的端口，需要与服务端口对应
             - containerPort: 8080
               protocol: TCP
       restartPolicy: Always
