@@ -21,19 +21,74 @@ spec:
                 port:
                   number: 80
 
-# 访问链路：
-# 客户端 -> NGINX Ingress Controller -> webook-live:80 -> Webook Pod:8080
+# ============================================================
+# Kubernetes 启动顺序（在项目目录 /Users/mac014/Documents/gostudy/webook 执行）
+# ============================================================
 #
-# 安装 NGINX Ingress Controller（Docker Desktop 使用 cloud Provider）：
+# 0. 确认使用 Docker Desktop 集群：
+# kubectl config use-context docker-desktop
+#
+# 1. 先创建本地 PV，给 MySQL 提供实际存储：
+# kubectl apply -f k8s-mysql-pv.yaml
+#
+# 2. 创建 PVC，申请并绑定 MySQL 存储：
+# kubectl apply -f k8s-mysql-pvc.yaml
+# kubectl get pv,pvc
+#
+# 3. 创建 MySQL Pod。它会挂载 PVC 到 /var/lib/mysql：
+# kubectl apply -f k8s-mysql-deployment.yaml
+#
+# 4. 创建 MySQL Service：
+#    集群内：webook-live-mysql:13309
+#    集群外 NodePort：<NodeIP>:30002
+# kubectl apply -f k8s-mysql-service.yaml
+#
+# 5. 创建 Redis Pod：
+# kubectl apply -f k8s-redis-deployment.yaml
+#
+# 6. 创建 Redis Service：
+#    集群内：webook-live-redis:11479
+#    集群外 NodePort：<NodeIP>:30003
+# kubectl apply -f k8s-redis-service.yaml
+#
+# 7. 创建 Webook Pod：
+# kubectl apply -f k8s-webook-deployment.yaml
+#
+# 8. 创建 Webook Service：
+#    Webook 使用 ClusterIP，作为 Ingress 的后端，不直接抢占外部 80 端口。
+# kubectl apply -f k8s-webook-service.yaml
+#
+# 9. 安装 NGINX Ingress Controller：
 # kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/cloud/deploy.yaml
 #
-# Docker Desktop 如果让 Controller Service 一直处于 EXTERNAL-IP: <pending>，
-# 将外部流量策略改成 Cluster：
+# 10. 等待 NGINX Controller Pod 就绪：
+# kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx --timeout=120s
+#
+# 11. Docker Desktop 如果 Controller Service 的 EXTERNAL-IP 一直是
+#     <pending>，将外部流量策略改为 Cluster：
 # kubectl patch service ingress-nginx-controller -n ingress-nginx --type=merge -p '{"spec":{"externalTrafficPolicy":"Cluster"}}'
 #
-# 查看 Controller 的外部地址：
+# 12. 查看 Controller 外部地址：
 # kubectl get service ingress-nginx-controller -n ingress-nginx
+#
+# 13. 最后创建 Ingress 规则：
+# kubectl apply -f k8s-ingress-nginx.yaml
+#
+# 14. 查看最终状态：
+# kubectl get pods
+# kubectl get service
+# kubectl get ingress
+#
+# 访问链路：
+# 客户端 -> NGINX Ingress Controller -> webook-live:80 -> Webook Pod:8080
 #
 # 本地测试时，可以把 live.webook.com 解析到上面查到的 EXTERNAL-IP，
 # 或直接带 Host 请求：
 # curl -H 'Host: live.webook.com' http://<EXTERNAL-IP>/
+#
+# Docker Desktop 本机浏览器访问：
+# sudo sh -c 'printf "127.0.0.1 live.webook.com\n" >> /etc/hosts'
+# 然后访问：http://live.webook.com/hello
+#
+# 如果 Mac 配置了 HTTP/HTTPS/SOCKS 代理（例如 127.0.0.1:7897），
+# 需要把 live.webook.com 加入代理绕过列表，否则代理可能返回 502。

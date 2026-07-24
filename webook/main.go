@@ -1,12 +1,12 @@
 package main
 
 import (
-	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/memstore"
+	"github.com/hajimin-ss/gostudy/webook/config"
 	"github.com/hajimin-ss/gostudy/webook/internal/web/middleware"
 	"github.com/hajimin-ss/gostudy/webook/pkg/ginx/middlewares/ratelimit"
 	"github.com/redis/go-redis/v9"
@@ -22,20 +22,18 @@ import (
 )
 
 func main() {
-	//server := initServe()
-	//db := initDB()
-	//initUserHdl(db, server)
-	server := gin.Default()
-	server.GET("/hello", func(c *gin.Context) {
-		c.String(http.StatusOK, "Welcome to gostudy")
-	})
+	server := initServe()
+	db := initDB()
+	initUserHdl(db, server)
 	server.Run(":8080")
 }
 
 func initServe() *gin.Engine {
 	server := gin.Default()
 	redisClient := redis.NewClient(&redis.Options{
-		Addr: "localhost:6379",
+		// 根据构建标签读取配置：
+		// dev 使用 localhost:6379，k8s 使用 webook-live-redis:11479。
+		Addr: config.Config.Redis.Addr,
 	})
 	server.Use(ratelimit.NewBuilder(redisClient, time.Second, 100).Build())
 	server.Use(cors.New(cors.Config{
@@ -84,7 +82,7 @@ func initServe() *gin.Engine {
 }
 
 func initDB() *gorm.DB {
-	db, err := gorm.Open(mysql.Open("root:root@tcp(localhost:13316)/webook"))
+	db, err := gorm.Open(mysql.Open(config.Config.DB.DSN))
 	if err != nil {
 		//panic相当于整个goroutine结束了
 		panic(err)
