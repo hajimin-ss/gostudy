@@ -4,12 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gin-contrib/sessions"
-	"github.com/gin-contrib/sessions/memstore"
 	"github.com/hajimin-ss/gostudy/webook/config"
 	"github.com/hajimin-ss/gostudy/webook/internal/web/middleware"
-	"github.com/hajimin-ss/gostudy/webook/pkg/ginx/middlewares/ratelimit"
-	"github.com/redis/go-redis/v9"
 	"gorm.io/driver/mysql"
 
 	"github.com/gin-contrib/cors"
@@ -30,12 +26,12 @@ func main() {
 
 func initServe() *gin.Engine {
 	server := gin.Default()
-	redisClient := redis.NewClient(&redis.Options{
-		// 根据构建标签读取配置：
-		// dev 使用 localhost:6379，k8s 使用 webook-live-redis:11479。
-		Addr: config.Config.Redis.Addr,
-	})
-	server.Use(ratelimit.NewBuilder(redisClient, time.Second, 100).Build())
+	//redisClient := redis.NewClient(&redis.Options{
+	//	// 根据构建标签读取配置：
+	//	// dev 使用 localhost:6379，k8s 使用 webook-live-redis:11479。
+	//	Addr: config.Config.Redis.Addr,
+	//})
+	//server.Use(ratelimit.NewBuilder(redisClient, time.Second, 100).Build())
 	server.Use(cors.New(cors.Config{
 		//AllowOrigins: []string{"http://localhost:3000"},
 		//不写都支持：AllowMethods
@@ -67,9 +63,9 @@ func initServe() *gin.Engine {
 	//读取浏览器请求头的 Cookie；
 	//解密数据，生成 session 对象挂到 c 上下文；
 	//这一步不受白名单控制，强制执行，所以任何接口的 c 里都自带 session。
-	store := memstore.NewStore([]byte("k6CswdUm75WKcbM68UQUuxVsHSpTCwgK"),
-		[]byte("eF1`yQ9>yT1`tH1,sJ0.zD8;mZ9~nC6("))
-	server.Use(sessions.Sessions("myseesion", store))
+	//store := memstore.NewStore([]byte("k6CswdUm75WKcbM68UQUuxVsHSpTCwgK"),
+	//	[]byte("eF1`yQ9>yT1`tH1,sJ0.zD8;mZ9~nC6("))
+	//server.Use(sessions.Sessions("myseesion", store))
 	// 2. 再注册登录鉴权中间件
 	//第二层：登录鉴权中间件（带白名单）
 	//白名单作用只有一件事：

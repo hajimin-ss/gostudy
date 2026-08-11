@@ -47,6 +47,11 @@ func (dao *UserDAO) FindByEmail(ctx context.Context, emial string) (User, error)
 	err := dao.db.WithContext(ctx).Where("email = ?", emial).First(&u).Error
 	return u, err
 }
+func (dao *UserDAO) FindById(ctx context.Context, id int64) (User, error) {
+	var u User
+	err := dao.db.WithContext(ctx).Where("id = ?", id).First(&u).Error
+	return u, err
+}
 
 // 数据库中的entity/model/po：持久化对象
 type User struct {

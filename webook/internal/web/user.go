@@ -152,7 +152,9 @@ func (u *UserHandler) Profile(c *gin.Context) {
 	println(payload.UserId)
 	println(payload.UserAgent)
 
-	c.String(http.StatusOK, "用户ID：%d", payload.UserId)
+	//c.String(http.StatusOK, "用户ID：%d", payload.UserId)
+
+	u.svc.Profile(c, payload.UserId)
 }
 
 func (u *UserHandler) Edit(c *gin.Context) {
@@ -182,7 +184,7 @@ func (u *UserHandler) LoginJWT(c *gin.Context) {
 	claims := UserClaims{
 		UserId: user.Id,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * time.Duration(1)))},
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * time.Duration(30)))},
 		UserAgent: c.Request.UserAgent(),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
